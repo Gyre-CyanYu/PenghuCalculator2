@@ -1,7 +1,6 @@
-import storage from '../../utils/storage';
+import storage from 'utils/storage';
 
 const app = getApp<IAppOption>();
-export {};
 
 type SeatData =
 | { label: -1, seat: '中心' }
@@ -17,7 +16,7 @@ type SeatData =
 interface InformationPageData {
   openid: string,
 
-  roomid: string,
+  roomCode: string,
   qrCodeSrc: string,
   qrCodeFileID: string,
   createdAt: string,
@@ -65,7 +64,7 @@ Component({
   data: {
     openid: '',
 
-    roomid: '',
+    roomCode: '',
     qrCodeSrc: '',
     qrCodeFileID: '',
     createdAt: '',
@@ -155,10 +154,10 @@ Component({
 
   methods: {
     onLoad() {
-      wx.setNavigationBarTitle({ title: '房间' + app.globalData.currentRoomid });
+      wx.setNavigationBarTitle({ title: '房间' + app.globalData.currentRoomCode });
       this.setData({
         openid: app.globalData.userData.openid,
-        roomid: app.globalData.currentRoomid
+        roomCode: app.globalData.currentRoomCode
       });
 
       this.getCachedData();
@@ -187,8 +186,8 @@ Component({
       }
 
       if (this.data.isGamePlaying !== -1) {
-        shareData.title = `${app.globalData.userData.nickname}分享了房间${ this.data.roomid }`;
-        shareData.path += `?roomid=${ this.data.roomid }`;
+        shareData.title = `${app.globalData.userData.nickname}分享了房间${ this.data.roomCode }`;
+        shareData.path += `?roomCode=${ this.data.roomCode }`;
       }
 
       return shareData
@@ -198,7 +197,7 @@ Component({
       const cachedUserDataMap: Record<string, UserData> = wx.getStorageSync('userDataMap') || {};
       const cachedRoomData: Partial<CachedRoomData> = wx.getStorageSync('room') || {};
 
-      if (cachedRoomData.roomid !== this.data.roomid) {
+      if (cachedRoomData.roomCode !== this.data.roomCode) {
         return
       }
 
@@ -273,7 +272,7 @@ Component({
         const db = wx.cloud.database();
 
         const watcher = db.collection('rooms').where({
-          roomid: this.data.roomid
+          roomCode: this.data.roomCode
         }).watch({
           onChange: async (snapshot) => {
             const docChange = snapshot.docChanges[0];
@@ -528,8 +527,8 @@ Component({
 
     cacheRoomData(databaseRoomData: DatabaseRoomData, fieldList?: (keyof InformationPageCachedRoomData)[]): void {
       const cachedRoomData: CachedRoomData = wx.getStorageSync('room') || {};
-      const isReplace: boolean = cachedRoomData.roomid !== this.data.roomid;
-      const updatedRoomData: Partial<InformationPageCachedRoomData> = { roomid: this.data.roomid };
+      const isReplace: boolean = cachedRoomData.roomCode !== this.data.roomCode;
+      const updatedRoomData: Partial<InformationPageCachedRoomData> = { roomCode: this.data.roomCode };
 
       const need = (field: keyof InformationPageCachedRoomData): boolean => isReplace || !fieldList?.length || fieldList.includes(field);
 
@@ -592,7 +591,7 @@ Component({
         const { result } = await wx.cloud.callFunction({
           name: 'P2_updateNextPlayerTuple',
           data: {
-            roomid: this.data.roomid,
+            roomCode: this.data.roomCode,
             seat: e.currentTarget.dataset.seat
           }
         }) as CallFunctionResult<null>;
@@ -627,7 +626,7 @@ Component({
         const { result } = await wx.cloud.callFunction({
           name: 'P2_updateNextPlayerTuple',
           data: {
-            roomid: this.data.roomid,
+            roomCode: this.data.roomCode,
             seat: -1
           }
         }) as CallFunctionResult<null>;
@@ -667,7 +666,7 @@ Component({
         const { result } = await wx.cloud.callFunction({
           name: 'P2_updateNextDealer',
           data: {
-            roomid: this.data.roomid,
+            roomCode: this.data.roomCode,
             nextDealer: this.data.selectedPlayer
           }
         }) as CallFunctionResult<null>;
@@ -709,7 +708,7 @@ Component({
         const { result } = await wx.cloud.callFunction({
           name: 'P2_updateNextBackerMap',
           data: {
-            roomid: this.data.roomid,
+            roomCode: this.data.roomCode,
             target: this.data.selectedPlayer
           }
         }) as CallFunctionResult<null>;
@@ -742,7 +741,7 @@ Component({
         const { result } = await wx.cloud.callFunction({
           name: 'P2_updateIsRandomBackMap',
           data: {
-            roomid: this.data.roomid,
+            roomCode: this.data.roomCode,
             isRandomBack: !this.data.isRandomBack
           }
         }) as CallFunctionResult<null>;
@@ -774,14 +773,14 @@ Component({
       try {
         const { result } = await wx.cloud.callFunction({
           name: 'P2_settleRoom',
-          data: { roomid: this.data.roomid }
+          data: { roomCode: this.data.roomCode }
         }) as CallFunctionResult<null>;
 
         if (![200, 201].includes(result.code)) {
           throw result
         }
         
-        app.globalData.currentRoomid = '';
+        app.globalData.currentRoomCode = '';
         this.closeSettle();
       } catch (err) {
         console.error('结算房间失败', err);

@@ -1,5 +1,5 @@
 <scroll-view class="memberScroll" scroll-x>
-  <block wx:if="{{roomid}}">
+  <block wx:if="{{roomCode}}">
     <user
       wx:for="{{memberDataList}}"
       wx:key="openid"
@@ -16,8 +16,8 @@
   <image wx:else src="/images/PenghuCalculatorTitle.png" mode="aspectFit" class="image" />
 </scroll-view>
 
-<scroll-view class="actionScroll" scroll-y 	scroll-into-view="{{bottomGroup}}" scroll-with-animation>
-  <block wx:if="{{roomid}}">
+<scroll-view class="actionScroll" scroll-y scroll-into-view="{{bottomGroup}}" scroll-with-animation>
+  <block wx:if="{{roomCode}}">
     <view wx:if="{{isGamePlaying !== -1 && !round && !onLoading}}" class="actionScrollCard quickStartWrapper">
       <view class="subtitle">快速加入</view>
 
@@ -64,12 +64,25 @@
   ]}}" text="还没有加入房间" class="footer" />
 </scroll-view>
 
-<t-fab wx:if="{{roomid && isGamePlaying !== -1}}" style="bottom: 20vh;">
-  <view class="fabWrapper">
-    <t-button bind:tap="navigateToInformation" icon="app" theme="primary" shape="circle" size="large" />
-    <t-button bind:tap="showKeyboard" icon="add" theme="primary" shape="circle" size="large" />
-  </view>
-</t-fab>
+<view class="tabButtonWrapper">
+  <t-button
+    bind:tap="navigateToHome"
+    content="首页"
+    theme="light"
+    block
+  /><t-button
+    bind:tap="showKeyboard"
+    disabled="{{!roomCode || isGamePlaying === -1}}"
+    content="计分"
+    theme="primary"
+    block
+  /><t-button
+    bind:tap="navigateToInformation"
+    content="房间"
+    theme="light"
+    block
+  />
+</view>
 
 <t-popup
   bind:visible-change="onKeyboardVisibleChange"

@@ -1,4 +1,4 @@
-<t-tab-bar value="{{value}}" t-class="tabBar" theme="tag" split="{{false}}">
+<t-tab-bar wx:if="{{value !== 'room'}}" value="{{value}}" t-class="tabBar" split="{{false}}">
   <t-tab-bar-item
     value="home"
     url="/pages/home/home"
@@ -7,7 +7,7 @@
   >首页</t-tab-bar-item>
 
   <t-tab-bar-item
-    badge-props="{{ {count: currentRoomid, offset: [20, 0], shape: 'bubble'} }}"
+    badge-props="{{ {count: hasJoinedRoom? '计分中' : '', offset: [16, 0], shape: 'bubble'} }}"
     value="room"
     url="/pages/room/room"
     icon="home"

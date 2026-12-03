@@ -7,11 +7,11 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV }) // 使用当前云环境
 exports.main = async (event) => {
   const db = cloud.database();
   const _ = db.command;
-  const { roomid } = event;
+  const { roomCode } = event;
 
   try {
     const { code, data: qrCodeFileID, message } = await db.runTransaction(async transaction => {
-      const { total } = await transaction.collection('histories').where({ roomid }).count();
+      const { total } = await transaction.collection('histories').where({ roomCode }).count();
 
       if (total) {
         return {
@@ -21,10 +21,10 @@ exports.main = async (event) => {
         }
       }
 
-      const { data } = await transaction.collection('rooms').where({ roomid }).field({
-        qrCodeFileID: true,
-        createBy: true,
+      const { data } = await transaction.collection('rooms').where({ roomCode }).field({
         createdAt: true,
+
+        qrCodeFileID: true,
 
         gameConfig: true,
 
@@ -49,7 +49,8 @@ exports.main = async (event) => {
       }
 
       const {
-        qrCodeFileID, createBy, createdAt,
+        createdAt,
+        qrCodeFileID,
         gameConfig,
         memberList, actionDataList, scoresMap,
         isGamePlaying, round,
@@ -71,8 +72,7 @@ exports.main = async (event) => {
       }
 
       const historyData = {
-        roomid,
-        createBy,
+        roomCode,
         createdAt,
         settledAt: db.serverDate(),
 
@@ -86,7 +86,7 @@ exports.main = async (event) => {
       };
 
       await Promise.all([
-        transaction.collection('rooms').where({ roomid }).update({ data: updateData }),
+        transaction.collection('rooms').where({ roomCode }).update({ data: updateData }),
         transaction.collection('histories').add({ data: historyData })
       ]);
 
@@ -101,7 +101,7 @@ exports.main = async (event) => {
       try {
         await cloud.deleteFile({ fileList: [qrCodeFileID] })
       } catch (err) {
-        console.warn(`清除房间${roomid}的小程序码时发生错误`, err);
+        console.warn(`清除房间${roomCode}的小程序码时发生错误`, err);
       }
     }
 

@@ -1,7 +1,6 @@
-import storage from '../../utils/storage';
+import storage from 'utils/storage';
 
 const app = getApp<IAppOption>();
-export {};
 
 interface ProfilePageData {
   userData: UserData,
@@ -45,14 +44,14 @@ Page({
   },
 
   onShow() {
-    this.getTabBar().updateRoomid();
+    this.getTabBar().hasJoinedRoom();
   },
 
   async onPullDownRefresh() {
     await app.getCurrentUserData();
 
     this.setData({ userData: app.globalData.userData });
-    this.getTabBar().updateRoomid();
+    this.getTabBar().hasJoinedRoom();
 
     wx.stopPullDownRefresh();
   },

@@ -8,11 +8,11 @@ exports.main = async (event) => {
   const openid = cloud.getWXContext().OPENID;
   const db = cloud.database();
   const _ = db.command;
-  const { roomid, receiverList, scores } = event;
+  const { roomCode, receiverList, scores } = event;
 
   try {
     return await db.runTransaction(async transaction => {
-      const { data } = await transaction.collection('rooms').where({ roomid }).field({
+      const { data } = await transaction.collection('rooms').where({ roomCode }).field({
         memberList: true,
         actionDataList: true,
 
@@ -89,7 +89,7 @@ exports.main = async (event) => {
 
       updateData['actionDataList'] = _.push(newActionDataList);
 
-      await transaction.collection('rooms').where({ roomid }).update({ data: updateData });
+      await transaction.collection('rooms').where({ roomCode }).update({ data: updateData });
 
       return {
         code: 200,

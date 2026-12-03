@@ -19,25 +19,26 @@ exports.main = async (event) => {
 
   try {
     const { total } = await db.collection('rooms').where({
+      isTest: _.exists(false).or(_.eq(false)),
       memberList: _.elemMatch(_.eq(openid)),
       isGamePlaying: _.neq(-1)
     }).count();
 
-    if (total >= 8) {
+    if (total >= 4) {
       return {
         code: 403,
         data: null,
-        message: '最多加入8个房间'
+        message: '最多加入4个房间'
       };
     }
 
     let count = 0
-    let roomid;
+    let roomCode;
 
     while (count < 3) { 
-      roomid = Math.random().toString(36).slice(2, 7);
+      roomCode = `${Math.floor(Date.now() / 1000)}`.slice(-5);
 
-      const { total: beforeRoomCount } = await db.collection('rooms').where({ roomid }).count();
+      const { total: beforeRoomCount } = await db.collection('rooms').where({ roomCode }).count();
 
       if (beforeRoomCount !== 0) {
         count ++;
@@ -45,11 +46,11 @@ exports.main = async (event) => {
       }
 
       const roomData = {
-        roomid,
+        roomCode,
+        createdAt: db.serverDate(),
+
         qrCodeUrl: '',
         qrCodeFileID: '',
-        createBy: openid,
-        createdAt: db.serverDate(),
 
         gameConfig,
         
@@ -80,7 +81,7 @@ exports.main = async (event) => {
       };
 
       const { _id } = await db.collection('rooms').add({ data: roomData });
-      const { total: afterRoomCount } = await db.collection('rooms').where({ roomid }).count();
+      const { total: afterRoomCount } = await db.collection('rooms').where({ roomCode }).count();
 
       if (afterRoomCount !== 1) {
         await db.collection('rooms').doc(_id).remove();
@@ -88,10 +89,10 @@ exports.main = async (event) => {
         continue
       }
 
-      const { buffer } = await cloud.openapi.wxacode.getUnlimited({ scene: roomid });
+      const { buffer } = await cloud.openapi.wxacode.getUnlimited({ scene: roomCode });
 
       const { fileID: qrCodeFileID } = await cloud.uploadFile({
-        cloudPath: `qrCodes/${roomid}.jpg`,
+        cloudPath: `qrCodes/${roomCode}.jpg`,
         fileContent: buffer
       });
 
@@ -117,7 +118,7 @@ exports.main = async (event) => {
 
     return {
       code: 201,
-      data: roomid,
+      data: roomCode,
       message: '房间创建成功'
     }
   } catch (err) {

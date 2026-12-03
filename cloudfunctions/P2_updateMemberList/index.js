@@ -8,10 +8,10 @@ exports.main = async (event) => {
   const openid = cloud.getWXContext().OPENID;
   const db = cloud.database();
   const _ = db.command;
-  const { roomid } = event;
+  const { roomCode } = event;
 
   try {
-    const { data } = await db.collection('rooms').where({ roomid }).field({
+    const { data } = await db.collection('rooms').where({ roomCode }).field({
       memberList: true,
       isGamePlaying: true
     }).get();
@@ -43,19 +43,20 @@ exports.main = async (event) => {
     }
 
     const { total } = await db.collection('rooms').where({
+      isTest: _.exists(false).or(_.eq(false)),
       memberList: _.elemMatch(_.eq(openid)),
       isGamePlaying: _.neq(-1)
     }).count();
 
-    if (total >= 8) {
+    if (total >= 4) {
       return {
         code: 403,
         data: null,
-        message: '最多加入8个房间'
+        message: '最多加入4个房间'
       };
     }
 
-    await db.collection('rooms').where({ roomid }).update({ data: {
+    await db.collection('rooms').where({ roomCode }).update({ data: {
       memberList: _.push(openid),
       [`scoresMap.${openid}`]: 0,
       [`roundScoresMap.${openid}`]: 0

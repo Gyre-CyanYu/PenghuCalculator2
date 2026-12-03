@@ -1,5 +1,4 @@
 const app = getApp<IAppOption>();
-export {};
 
 interface ConfigDataItem<T extends keyof GameConfig> {
   name: T,
@@ -112,7 +111,7 @@ Page({
       }) as CallFunctionResult<string>;
 
       if (result.code === 201) {
-        app.globalData.currentRoomid = result.data;
+        app.globalData.currentRoomCode = result.data;
         app.globalData.joinedRoomList.unshift(result.data);
         
         wx.switchTab({ url: '/pages/room/room' });

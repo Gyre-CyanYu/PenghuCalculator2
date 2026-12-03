@@ -1,18 +1,18 @@
-import format from '../../utils/format';
-import storage from '../../utils/storage';
+import dayjs from 'dayjs'
+import storage from 'utils/storage'
 
 const app = getApp<IAppOption>();
-export {};
 
 interface HomePageData {
   joinedRoomList: string[],
 
-  roomidInput: string,
+  roomCodeInput: string,
   joinVisible: boolean,
   joinButtonLoading: boolean,
 
   noticeDataList: NoticeData[],
   noticeVisible: boolean,
+  noticeRefreshButtonLoading: boolean,
 
   isJoinRoom: boolean
 }
@@ -21,17 +21,18 @@ Page({
   data: {
     joinedRoomList: [],
 
-    roomidInput: '',
+    roomCodeInput: '',
     joinVisible: false,
     joinButtonLoading: false,
 
     noticeDataList: [],
     noticeVisible: false,
+    noticeRefreshButtonLoading: false,
 
     isJoinRoom: false
   } as HomePageData,
 
-  async onLoad(options: { roomid?: string, scene?: string }) {
+  async onLoad(query: { roomCode?: string, scene?: string }) {
     wx.showLoading({
       title: '加载中',
       mask: true
@@ -47,10 +48,10 @@ Page({
 
     wx.hideLoading();
 
-    const roomid: string = options.roomid || options.scene || '';
+    const roomCode: string = query.roomCode || query.scene || '';
 
-    if (roomid) {
-      this.setData({ roomidInput: roomid });
+    if (roomCode) {
+      this.setData({ roomCodeInput: roomCode });
 
       if (this.data.noticeDataList.some(noticeData => noticeData.isImportant)) {
         this.setData({ isJoinRoom: true });
@@ -64,14 +65,14 @@ Page({
   async onShow() {
     await this.getJoinedRoomList();
     this.setData({ joinedRoomList: app.globalData.joinedRoomList });
-    this.getTabBar().updateRoomid();
+    this.getTabBar().hasJoinedRoom();
   },
 
   async onPullDownRefresh() {
     await Promise.all([(async () => {
       await this.getJoinedRoomList();
       this.setData({ joinedRoomList: app.globalData.joinedRoomList });
-      this.getTabBar().updateRoomid();
+      this.getTabBar().hasJoinedRoom();
     })(), this.getNoticeList()]);
 
     wx.stopPullDownRefresh();
@@ -98,17 +99,17 @@ Page({
       const joinedRoomList: string[] = result.data;
       app.globalData.joinedRoomList = joinedRoomList;
 
-      const { roomid: cachedRoomid, qrCodeFileID }: CachedRoomData = wx.getStorageSync('room') || {};
+      const { roomCode: cachedRoomCode, qrCodeFileID }: CachedRoomData = wx.getStorageSync('room') || {};
 
       if (!joinedRoomList.length) {
-        app.globalData.currentRoomid = '';
-      } else if (joinedRoomList.includes(cachedRoomid)) {
-        app.globalData.currentRoomid = cachedRoomid;
+        app.globalData.currentRoomCode = '';
+      } else if (joinedRoomList.includes(cachedRoomCode)) {
+        app.globalData.currentRoomCode = cachedRoomCode;
       } else {
-        app.globalData.currentRoomid = joinedRoomList[0];
+        app.globalData.currentRoomCode = joinedRoomList[0];
       }
 
-      if (cachedRoomid && !joinedRoomList.includes(cachedRoomid)) {
+      if (cachedRoomCode && !joinedRoomList.includes(cachedRoomCode)) {
         wx.removeStorage({ key: 'room' }).catch(err => {
           console.warn('清除房间信息缓存失败', err);
         });
@@ -134,7 +135,7 @@ Page({
       
       const noticeDataList: NoticeData[] = result.data;
       noticeDataList.forEach(notice => {        
-        notice.createdAt = format.formatTime(notice.createdAt);
+        notice.createdAt = dayjs(notice.createdAt).format('YYYY/MM/DD');
       });
 
       this.setData({ noticeDataList });
@@ -144,11 +145,11 @@ Page({
   },
 
   async handleJoin(): Promise<void> {
-    const roomid: string = this.data.roomidInput;
+    const roomCode: string = this.data.roomCodeInput;
 
-    if (roomid.length < 5) {
+    if (!/^\d{5}$/.test(roomCode)) {
       wx.showToast({
-        title: '请输入5位房间号',
+        title: '请输入5位数字',
         icon: 'none'
       });
 
@@ -160,24 +161,24 @@ Page({
     try {
       const { result } = await wx.cloud.callFunction({
         name: 'P2_updateMemberList',
-        data: { roomid }
+        data: { roomCode }
       }) as CallFunctionResult<null>;
 
       if ([200, 201].includes(result.code)) {
-        app.globalData.currentRoomid = roomid;
+        app.globalData.currentRoomCode = roomCode;
 
-        if (!app.globalData.joinedRoomList.includes(roomid)) {
-          app.globalData.joinedRoomList.unshift(roomid);
+        if (!app.globalData.joinedRoomList.includes(roomCode)) {
+          app.globalData.joinedRoomList.unshift(roomCode);
         }
 
         wx.switchTab({ url: '/pages/room/room' });
         this.setData({ joinedRoomList: app.globalData.joinedRoomList });
-        this.getTabBar().updateRoomid();
+        this.getTabBar().hasJoinedRoom();
         this.closeJoin();
       } else if ([403, 404].includes(result.code)) {
         await this.getJoinedRoomList();
         this.setData({ joinedRoomList: app.globalData.joinedRoomList });
-        this.getTabBar().updateRoomid();
+        this.getTabBar().hasJoinedRoom();
 
         wx.showToast({
           title: result.message,
@@ -198,13 +199,13 @@ Page({
   },
 
   handleBack(e: WechatMiniprogram.BaseEvent): void {
-    const roomid = e.currentTarget.dataset.roomid;
+    const roomCode = e.currentTarget.dataset.roomCode;
 
-    if (app.globalData.currentRoomid === roomid) {
+    if (app.globalData.currentRoomCode === roomCode) {
       wx.switchTab({ url: '/pages/room/room' });
     } else {
       this.showJoin();
-      this.setData({ roomidInput: roomid });
+      this.setData({ roomCodeInput: roomCode });
       this.handleJoin();
     }
   },
@@ -212,10 +213,12 @@ Page({
   async handleScan(): Promise<void> {
     try {
       const { path } = await wx.scanCode({ scanType: ['qrCode'] });
-      const roomid: string = path.match(/scene=([^&]+)/)?.[1] ?? '';
+      const roomCode: string = path.match(/scene=([^&]+)/)?.[1] ?? '';
 
-      if (roomid) {
-        this.setData({ roomidInput: roomid });
+      if (roomCode) {
+        if (!this.data.joinVisible) this.showJoin()
+
+        this.setData({ roomCodeInput: roomCode });
         await this.handleJoin();
       } else {
         wx.showToast({
@@ -237,7 +240,7 @@ Page({
   },
 
   onInputChange(e: WechatMiniprogram.CustomEvent): void {
-    this.setData({ roomidInput: e.detail.value.toLowerCase() });
+    this.setData({ roomCodeInput: e.detail.value });
   },
 
   showJoin(): void {
@@ -245,11 +248,16 @@ Page({
   },
 
   closeJoin(): void {
-    this.setData({ joinVisible: false, roomidInput: '' });
+    this.setData({ joinVisible: false, roomCodeInput: '' });
+  },
+
+  async refreshNotice(): Promise<void> {
+    this.setData({ noticeRefreshButtonLoading: true });
+    await this.getNoticeList();
+    this.setData({ noticeRefreshButtonLoading: false });
   },
 
   showNotice(): void {
-    this.getNoticeList();
     this.setData({ noticeVisible: true });
   },
 

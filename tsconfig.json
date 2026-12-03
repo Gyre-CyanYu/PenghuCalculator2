@@ -2,6 +2,7 @@
   "compilerOptions": {
     "strictNullChecks": true,
     "noImplicitAny": true,
+    "noEmit": true,
     "module": "CommonJS",
     "target": "ES2020",
     "allowJs": true,
@@ -19,15 +20,16 @@
     "lib": ["ES2022"],
     "typeRoots": [
       "./typings"
-    ]
+    ],
+    "paths": {
+      "tdesign-miniprogram/*":["./miniprogram/miniprogram_npm/tdesign-miniprogram/*"],
+      "utils/*":["./miniprogram/utils/*"]
+    }
   },
   "include": [
     "./**/*.ts"
   ],
   "exclude": [
     "node_modules"
-  ],
-  "paths": {
-    "tdesign-miniprogram/*":["./miniprogram/miniprogram_npm/tdesign-miniprogram/*"]
-  }
+  ]
 }

@@ -8,13 +8,13 @@ interface DatabaseUserData {
 
 interface DatabaseRoomData {
   /* 房间信息 */
-  roomid: string,
+  _id: string,
+  roomCode: string,
+  createdAt: string,
+  isTest?: boolean,
+
   qrCodeUrl: string,
   qrCodeFileID: string,
-  createBy: string,
-  createdAt: string,
-
-  isTest?: boolean,
 
   /* 全局信息 */
   gameConfig: GameConfig,
@@ -63,8 +63,7 @@ interface DatabaseActionData {
 }
 
 interface DatabaseHistoryData {
-  roomid: string,
-  createBy: string,
+  roomCode: string,
   createdAt: string,
   settledAt: string,
 

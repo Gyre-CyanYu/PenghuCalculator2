@@ -2,11 +2,11 @@
 
 <view style="height: 16rpx;" />
 
-<view wx:for="{{historyDataList}}" wx:key="roomid" class="card historyCard">
+<view wx:for="{{historyDataList}}" wx:key="roomCode" class="card historyCard">
   <view class="roomDataWrapper">
     <view>
       <view class="subtitle">{{item.createdAt}}</view>
-      <view class="content">房间{{item.roomid}}</view>
+      <view class="content">房间{{item.roomCode}}</view>
     </view>
     
     <view class="gameConfigWrapper">

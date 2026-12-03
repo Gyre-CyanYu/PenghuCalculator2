@@ -111,7 +111,7 @@
   overflow: hidden
 }
 
-.roomid {
+.roomCode {
   color: var(--td-brand-color);
 }
 .time {

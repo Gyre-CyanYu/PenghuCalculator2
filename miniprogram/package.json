@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "tdesign-miniprogram": "^1.16.0"
+    "dayjs": "^1.11.23",
+    "tdesign-miniprogram": "^1.18.0"
   }
 }

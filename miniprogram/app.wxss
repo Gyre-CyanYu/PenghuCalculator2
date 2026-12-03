@@ -1,4 +1,4 @@
-@import './styles/theme.wxss';
+@import 'themes/claude.wxss';
 
 page {
   display: flex;

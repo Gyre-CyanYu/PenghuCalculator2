@@ -52,12 +52,12 @@ exports.main = async (event) => {
   const openid = cloud.getWXContext().OPENID;
   const db = cloud.database();
   const _ = db.command;
-  const { roomid, actionName } = event;
+  const { roomCode, actionName } = event;
   let { payer = null } = event;
 
   try {
     return await db.runTransaction(async transaction => {
-      const { data } = await transaction.collection('rooms').where({ roomid }).field({
+      const { data } = await transaction.collection('rooms').where({ roomCode }).field({
         gameConfig: true,
         
         memberList: true,
@@ -380,7 +380,7 @@ exports.main = async (event) => {
         updateData['nextDealer'] = openid;
       }
 
-      await transaction.collection('rooms').where({ roomid }).update({ data: updateData });
+      await transaction.collection('rooms').where({ roomCode }).update({ data: updateData });
 
       return {
         code: 200,

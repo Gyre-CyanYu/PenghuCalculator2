@@ -13,7 +13,7 @@ exports.main = async () => {
     const { data } = await db.collection('histories').where({
       memberList: _.elemMatch(_.eq(openid))
     }).field({
-      roomid: true,
+      roomCode: true,
       createdAt: true,
       settledAt: true,
 

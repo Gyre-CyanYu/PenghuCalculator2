@@ -1,5 +1,5 @@
-import format from '../../utils/format';
-import storage from '../../utils/storage';
+import dayjs from 'dayjs'
+import storage from 'utils/storage';
 
 interface HistoryPageData {
   historyDataList: HistoryData[],
@@ -20,7 +20,7 @@ Page({
   },
 
   async onShow() {
-    this.getTabBar().updateRoomid();
+    this.getTabBar().hasJoinedRoom();
     await this.getHistoryDataList();
 
     if (this.data.onLoading) {
@@ -30,7 +30,7 @@ Page({
   },
 
   async onPullDownRefresh() {
-    this.getTabBar().updateRoomid();
+    this.getTabBar().hasJoinedRoom();
     await this.getHistoryDataList();
     wx.stopPullDownRefresh();
   },
@@ -86,7 +86,7 @@ Page({
 
       const historyDataList: HistoryData[] = databaseHistoryDataList.map(databaseHistoryData => {
         const {
-          roomid, createdAt, settledAt,
+          roomCode, createdAt, settledAt,
           gameConfig,
           memberList, scoresMap,
           round
@@ -95,9 +95,9 @@ Page({
         const memberDataList = memberList.map(member => userDataMap[member]);
 
         return {
-          roomid,
-          createdAt: format.formatTime(createdAt),
-          settledAt: format.formatTime(settledAt),
+          roomCode,
+          createdAt: dayjs(createdAt).format('YYYY/MM/DD HH:mm'),
+          settledAt: dayjs(settledAt).format('YYYY/MM/DD HH:mm'),
 
           gameConfig,
 

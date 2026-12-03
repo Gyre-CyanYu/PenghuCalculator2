@@ -23,7 +23,5 @@ node_modules/
 project.private.config.json
 miniprogram/envList.js
 
-# TypeScript
-*.tsbuildinfo
-
-.codegraph/
+# Agent
+.claude/

@@ -7,11 +7,11 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV }) // 使用当前云环境
 exports.main = async (event) => {
   const openid = cloud.getWXContext().OPENID;
   const db = cloud.database();
-  const { roomid, seat } = event;
+  const { roomCode, seat } = event;
   
   try {
     return await db.runTransaction(async transaction => {
-      const { data } = await transaction.collection('rooms').where({ roomid }).field({
+      const { data } = await transaction.collection('rooms').where({ roomCode }).field({
         isGamePlaying: true,
         
         nextPlayerTuple: true,
@@ -111,7 +111,7 @@ exports.main = async (event) => {
         nextPlayerTuple[seat] = openid;
       }
 
-      await transaction.collection('rooms').where({ roomid }).update({ data: { nextPlayerTuple } });
+      await transaction.collection('rooms').where({ roomCode }).update({ data: { nextPlayerTuple } });
     
       return {
         code: 200,

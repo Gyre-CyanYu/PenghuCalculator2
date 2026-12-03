@@ -2,9 +2,8 @@
 
 interface IAppOption {
   globalData: {
-    env: string,
     userData: UserData,
-    currentRoomid: string,
+    currentRoomCode: string,
     joinedRoomList: string[]
   },
 
@@ -28,7 +27,7 @@ interface MemberData extends UserData {
 type CachedRoomData = RoomPageCachedRoomData & InformationPageCachedRoomData
 
 interface RoomPageCachedRoomData {
-  roomid: string,
+  roomCode: string,
 
   memberList: string[],
   actionGroupList: CachedActionGroup[],
@@ -48,7 +47,7 @@ interface RoomPageCachedRoomData {
 }
 
 interface InformationPageCachedRoomData {
-  roomid: string,
+  roomCode: string,
   qrCodeSrc: string,
   qrCodeFileID: string,
   createdAt: string,
@@ -67,7 +66,7 @@ interface InformationPageCachedRoomData {
 }
 
 interface HistoryData {
-  roomid: string,
+  roomCode: string,
   createdAt: string,
   settledAt: string,
 
@@ -79,7 +78,7 @@ interface HistoryData {
   round: number
 }
 
-type ClientDatabaseHistoryData = Omit<DatabaseHistoryData, 'createBy' | 'actionDataList'>
+type ClientDatabaseHistoryData = Omit<DatabaseHistoryData, 'actionDataList'>
 
 interface GameConfig {
   mode: 'addition' | 'multiplication',

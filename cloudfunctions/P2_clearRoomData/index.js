@@ -10,21 +10,20 @@ exports.main = async () => {
   const ageLimit = db.serverDate({ offset: -12 * 60 * 60 * 1000 });
   
   try {
-    const { data } = await db.collection('rooms').where(_.and([
-      { 'createdAt': _.lt(ageLimit) },
+    const { data } = await db.collection('rooms').where(_.and([{
+      createdAt: _.lt(ageLimit)
+    }, _.or([{
+      isTest: _.exists(false).or(_.eq(false))
+    }, {
+      isGamePlaying: _.eq(-1)
+    }])])).get();
 
-      _.or([
-        { 'isTest': _.exists(false).or(_.eq(false)) },
-        { 'isGamePlaying': _.eq(-1) }
-      ])
-    ])).get();
-
-    const results = await Promise.all(data.map(({ roomid, isGamePlaying }) =>
+    const results = await Promise.all(data.map(({ roomCode, isGamePlaying }) =>
       (async () => {
         if (isGamePlaying !== -1) {
           const { result } = await cloud.callFunction({
             name: 'P2_settleRoom',
-            data: { roomid }
+            data: { roomCode }
           });
 
           if (![200, 201].includes(result.code)) {
@@ -32,10 +31,10 @@ exports.main = async () => {
           }
         }
 
-        await db.collection('rooms').where({ roomid }).remove();
+        await db.collection('rooms').where({ roomCode }).remove();
         return true
       })().catch(err => {
-        console.warn(`结算房间${roomid}时发生错误`, err);
+        console.warn(`结算房间${roomCode}时发生错误`, err);
         return false
       })
     ));

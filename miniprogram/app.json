@@ -46,7 +46,11 @@
     "t-input": "tdesign-miniprogram/input/input",
     "t-footer": "tdesign-miniprogram/footer/footer",
     "t-tag": "tdesign-miniprogram/tag/tag",
-    "t-dialog": "tdesign-miniprogram/dialog/dialog"
+    "t-dialog": "tdesign-miniprogram/dialog/dialog",
+    "t-popup": "tdesign-miniprogram/popup/popup"
+  },
+  "resolveAlias": {
+    "utils/*": "/utils/*"
   },
   "lazyCodeLoading": "requiredComponents"
 }

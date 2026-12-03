@@ -117,7 +117,7 @@
 
     <view class="dataWrapper">
       <view class="content">房间号</view>
-      <view class="roomid">{{roomid}}</view>
+      <view class="roomCode">{{roomCode}}</view>
       <t-button disabled="{{isGamePlaying === -1}}" openType="share" content="分享" size="small" />
     </view>
   </view>

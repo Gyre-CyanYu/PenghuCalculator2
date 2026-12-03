@@ -8,11 +8,11 @@ exports.main = async (event) => {
   const openid = cloud.getWXContext().OPENID;
   const db = cloud.database();
   const _ = db.command;
-  const { roomid, target } = event;
+  const { roomCode, target } = event;
 
   try {
     return await db.runTransaction(async transaction => {
-      const { data } = await transaction.collection('rooms').where({ roomid }).field({
+      const { data } = await transaction.collection('rooms').where({ roomCode }).field({
         isGamePlaying: true,
         
         nextPlayerTuple: true,
@@ -85,7 +85,7 @@ exports.main = async (event) => {
         updateData[`nextBackerMap.${target}`] = _.push(openid);
       }
 
-      await transaction.collection('rooms').where({ roomid }).update({ data: updateData });
+      await transaction.collection('rooms').where({ roomCode }).update({ data: updateData });
 
       return {
         code: 200,

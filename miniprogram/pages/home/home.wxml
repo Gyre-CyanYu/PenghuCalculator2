@@ -1,29 +1,34 @@
-<view class="wrapper imageWrapper">
+<view class="imageWrapper">
   <image src="/images/PenghuCalculatorTitle.png" mode="aspectFit" />
 </view>
 
-<view class="wrapper buttonWrapper">
+<view class="buttonWrapper">
   <t-button bind:tap="showJoin" t-class="joinButton" theme="primary" block>
-    <view slot="content" style="font-size: 56rpx;">加入房间</view>
+    <view slot="content" style="font-size: 48rpx;">加入房间</view>
   </t-button>
 
   <t-button bind:tap="navigateToCreate" t-class="createButton" theme="light" block>
     <view slot="content" style="font-size: 48rpx;">创建房间</view>
   </t-button>
+
+  <t-button bind:tap="handleScan" t-class="scanButton" theme="light" block>
+    <view slot="content" style="font-size: 56rpx;">扫码加入</view>
+  </t-button>
   
   <t-button
     bind:tap="showNotice"
-    style="grid-row: {{joinedRoomList.length % 4 === 1 || joinedRoomList.length % 4 === 2 ? 'span 2' : ''}};"
+    content="公告"
     t-class="noticeButton"
+    style="grid-row: {{joinedRoomList.length % 4 === 1 || joinedRoomList.length % 4 === 2 ? 'span 2' : ''}};"
     block
-  >公告</t-button>
+  />
 
   <block wx:if="{{joinedRoomList.length}}">
     <t-button
       wx:for="{{joinedRoomList}}"
       wx:key="index"
       bind:tap="handleBack"
-      data-roomid="{{item}}"
+      data-room-code="{{item}}"
       content="{{item}}"
       style="grid-column: {{index === 0 && joinedRoomList.length % 2 === 1 ? 'span 2' : ''}};"
       t-class="roomButton"
@@ -41,37 +46,47 @@
   visible="{{joinVisible}}"
   title="加入房间"
   confirm-btn="{{ {loading: joinButtonLoading, content: joinButtonLoading ? '加入中' : '加入'} }}"
-  cancel-btn="{{ {disabled: joinButtonLoading, content: '取消', theme: 'default', variant: 'outline'} }}"
+  cancel-btn="{{ {disabled: joinButtonLoading, content: '取消', theme: 'default', variant: 'base'} }}"
   bind:confirm="handleJoin"
   bind:cancel="closeJoin"
 >
   <t-input
     slot="content"
     bind:change="onInputChange"
-    value="{{roomidInput}}"
+    bind:enter="handleJoin"
+    value="{{roomCodeInput}}"
+    type="number"
     maxcharacter="{{5}}"
     borderless="{{true}}"
     label="房间号"
-    placeholder="5位数字字母"
+    placeholder="5位数字"
   >
     <t-button bind:tap="handleScan" slot="extra" icon="scan" theme="light" size="extra-small" />
   </t-input>
 </t-dialog>
 
-<t-dialog
-  visible="{{noticeVisible}}"
-  title="公告"
-  cancel-btn="{{ {content: '关闭', theme: 'default', variant: 'outline'} }}"
-  bind:cancel="closeNotice"
->
-  <scroll-view slot="content" scroll-y class="noticeScroll">
-    <block wx:if="{{noticeDataList.length}}">
+<t-popup bind:visible-change="closeNotice" visible="{{noticeVisible}}" placement="bottom">
+  <scroll-view slot="content" class="noticeScroll" scroll-y>
+    <view class="noticeListWrapper">
+      <view class="title">公告</view>
+
       <view wx:for="{{noticeDataList}}" wx:key="index" class="noticeWrapper">
-        <view class="subtitle {{item.isImportant ? 'importantTime' : ''}}">{{item.createdAt}}</view>
+        <view class="subtitle noticeTime">
+          <text>{{item.createdAt}}</text>
+          <t-icon wx:if="{{item.isImportant}}" name="notification-filled" color="var(--td-brand-color)" size="40rpx" />
+        </view>
+
         <view class="content">{{item.content}}</view>
       </view>
-    </block>
 
-    <view wx:else class="content">无公告</view>
+      <view wx:if="{{!noticeDataList.length}}" class="content">没有需要查看的公告</view>
+    </view>
   </scroll-view>
-</t-dialog>
+
+  <t-divider content="公告" />
+  
+  <view class="popupButtonWrapper">
+    <t-button bind:tap="closeNotice" content="收起" block />
+    <t-button bind:tap="refreshNotice" loading="{{noticeRefreshButtonLoading}}" icon="{{noticeRefreshButtonLoading ? '' : 'refresh'}}" />
+  </view>
+</t-popup>

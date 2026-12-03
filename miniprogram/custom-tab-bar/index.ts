@@ -1,14 +1,15 @@
 const app = getApp<IAppOption>();
+export {}
 
 interface TabBarComponentData {
   value: string,
-  currentRoomid: string,
+  hasJoinedRoom: boolean
 }
 
 Component({
   data: {
     value: '',
-    currentRoomid: '',
+    hasJoinedRoom: false
   } as TabBarComponentData,
 
   lifetimes: {    
@@ -19,8 +20,8 @@ Component({
   },
 
   methods: {
-    updateRoomid(): void {
-      this.setData({ currentRoomid: app.globalData.currentRoomid });
+    hasJoinedRoom(): void {
+      this.setData({ hasJoinedRoom: Boolean(app.globalData.currentRoomCode) });
     }
   }
 })

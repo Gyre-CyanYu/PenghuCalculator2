@@ -3,5 +3,5 @@
   flex-direction: column;
   gap: 16rpx;
   padding: 32rpx;
-  margin: 16rpx 32rpx;
+  margin: 32rpx 32rpx 0;
 }
