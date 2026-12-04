@@ -3,6 +3,22 @@ import storage from 'utils/storage'
 
 const app = getApp<IAppOption>();
 
+interface ConfigItem<T extends keyof GameConfig> {
+  label: T,
+  value: GameConfig[T],
+  title: string,
+  content: string
+
+  optionList: {
+    value: GameConfig[T],
+    label: string
+  }[]
+}
+
+type ConfigData = {
+  [T in keyof GameConfig]: ConfigItem<T>
+}[keyof GameConfig]
+
 interface HomePageData {
   joinedRoomList: string[],
 
@@ -10,9 +26,14 @@ interface HomePageData {
   joinVisible: boolean,
   joinButtonLoading: boolean,
 
+  configDataList: ConfigData[],
+  isInitialized: boolean,
+  createVisible: boolean,
+  createButtonLoading: boolean,
+
   noticeDataList: NoticeData[],
   noticeVisible: boolean,
-  noticeRefreshButtonLoading: boolean,
+  noticeButtonLoading: boolean,
 
   isJoinRoom: boolean
 }
@@ -25,9 +46,56 @@ Page({
     joinVisible: false,
     joinButtonLoading: false,
 
+    configDataList: [{
+      label: 'mode',
+      value: 'addition',
+      title: '连庄模式',
+      content: '',
+
+      optionList: [
+        {value: 'addition', label: '加法'},
+        {value: 'multiplication', label: '乘法'}
+      ]
+    }, {
+      label: 'limit',
+      value: 4,
+      title: '连庄上限',
+      content: '',
+
+      optionList: [
+        {value: 0, label: '连中'},
+        {value: 4, label: '4庄'},
+        {value: 8, label: '8庄'}
+      ]
+    }, {
+      label: 'fiveTriWinConsiderHoldDealer',
+      value: true,
+      title: '庄家五福',
+      content: '庄家的五福得分是否根据连庄数叠加',
+
+      optionList: [
+        {value: true, label: '考虑连庄'},
+        {value: false, label: '不考虑连庄'}
+      ]
+    }, {
+      label: 'heavenWinConsiderHoldDealer',
+      value: true,
+      title: '庄家天胡',
+      content: '庄家的天胡得分是否根据连庄数叠加',
+
+      optionList: [
+        {value: true, label: '考虑连庄'},
+        {value: false, label: '不考虑连庄'}
+      ]
+    }],
+
+    isInitialized: false,
+    createVisible: false,
+    createButtonLoading: false,
+
     noticeDataList: [],
     noticeVisible: false,
-    noticeRefreshButtonLoading: false,
+    noticeButtonLoading: false,
 
     isJoinRoom: false
   } as HomePageData,
@@ -198,18 +266,6 @@ Page({
     this.setData({ joinButtonLoading: false });
   },
 
-  handleBack(e: WechatMiniprogram.BaseEvent): void {
-    const roomCode = e.currentTarget.dataset.roomCode;
-
-    if (app.globalData.currentRoomCode === roomCode) {
-      wx.switchTab({ url: '/pages/room/room' });
-    } else {
-      this.showJoin();
-      this.setData({ roomCodeInput: roomCode });
-      this.handleJoin();
-    }
-  },
-
   async handleScan(): Promise<void> {
     try {
       const { path } = await wx.scanCode({ scanType: ['qrCode'] });
@@ -239,6 +295,62 @@ Page({
     }
   },
 
+  handleBack(e: WechatMiniprogram.BaseEvent): void {
+    const roomCode = e.currentTarget.dataset.roomCode;
+
+    if (app.globalData.currentRoomCode === roomCode) {
+      wx.switchTab({ url: '/pages/room/room' });
+    } else {
+      this.showJoin();
+      this.setData({ roomCodeInput: roomCode });
+      this.handleJoin();
+    }
+  },
+
+  async handleCreate(): Promise<void> {
+    this.setData({ createButtonLoading: true });
+
+    try {
+      const { result } = await wx.cloud.callFunction({
+        name: 'P2_createRoomData',
+        data: { gameConfig: Object.fromEntries(
+          this.data.configDataList.map(configData => [configData.label, configData.value])
+        )}
+      }) as CallFunctionResult<string>;
+
+      if (result.code === 201) {
+        app.globalData.currentRoomCode = result.data;
+        app.globalData.joinedRoomList.unshift(result.data);
+        
+        wx.switchTab({ url: '/pages/room/room' });
+        this.setData({ joinedRoomList: app.globalData.joinedRoomList });
+        this.getTabBar().hasJoinedRoom();
+        this.closeCreate();
+      } else if ([403, 503].includes(result.code)) {
+        wx.showToast({
+          title: result.message,
+          icon: 'none'
+        });
+      } else {
+        throw result;
+      }
+    } catch (err) {
+      console.error('创建房间失败', err);
+      wx.showToast({
+        title: '创建房间失败',
+        icon: 'error'
+      });
+    }
+
+    this.setData({ createButtonLoading: false });
+  },
+
+  async refreshNotice(): Promise<void> {
+    this.setData({ noticeButtonLoading: true });
+    await this.getNoticeList();
+    this.setData({ noticeButtonLoading: false });
+  },
+
   onInputChange(e: WechatMiniprogram.CustomEvent): void {
     this.setData({ roomCodeInput: e.detail.value });
   },
@@ -251,10 +363,35 @@ Page({
     this.setData({ joinVisible: false, roomCodeInput: '' });
   },
 
-  async refreshNotice(): Promise<void> {
-    this.setData({ noticeRefreshButtonLoading: true });
-    await this.getNoticeList();
-    this.setData({ noticeRefreshButtonLoading: false });
+  onConfigChange(e: WechatMiniprogram.CustomEvent): void {
+    const label = e.currentTarget.dataset.label;
+    const value = e.detail.value;
+
+    const configDataList = this.data.configDataList;
+    configDataList.find(configData => configData.label === label)!.value = value;
+
+    this.setData({ configDataList });
+  },
+
+  showCreate(): void {
+    this.setData({ createVisible: true });
+    if (this.data.isInitialized) return
+
+    const currentConfigDataList = this.data.configDataList.map(configData => ({ ...configData }));
+    const configDataList = this.data.configDataList.map(configData => {
+      configData.value = configData.optionList.find(option => option.value !== configData.value)!.value;
+      return configData
+    });
+
+    this.setData({ configDataList });
+    this.setData({
+      configDataList: currentConfigDataList,
+      isInitialized: true
+    });
+  },
+
+  closeCreate(): void {
+    this.setData({ createVisible: false });
   },
 
   showNotice(): void {
@@ -269,9 +406,5 @@ Page({
       this.showJoin();
       this.handleJoin();
     }
-  },
-
-  navigateToCreate(): void {
-    wx.navigateTo({ url: '/pages/create/create' });
   }
 })

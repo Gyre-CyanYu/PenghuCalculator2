@@ -4,7 +4,6 @@
     "pages/room/room",
     "pages/history/history",
     "pages/profile/profile",
-    "pages/create/create",
     "pages/information/information"
   ],
   "window": {
@@ -41,6 +40,7 @@
     ]
   },
   "usingComponents": {
+    "popup": "components/popup/popup",
     "t-button": "tdesign-miniprogram/button/button",
     "t-divider": "tdesign-miniprogram/divider/divider",
     "t-input": "tdesign-miniprogram/input/input",

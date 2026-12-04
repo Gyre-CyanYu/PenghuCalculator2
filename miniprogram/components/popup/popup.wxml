@@ -1,2 +1,16 @@
-<!--components/popup.wxml-->
-<text>components/popup.wxml</text>
+<t-popup bind:visible-change="onPopupClose" visible="{{visible}}" placement="bottom">
+  <view class="popupWrapper" style="height: {{height}};">
+    <view wx:if="{{title}}" class="title popupTitle">{{title}}</view>
+
+    <scroll-view class="popupScroll" scroll-y>
+      <slot name="content" />
+    </scroll-view>
+
+    <t-divider content="{{title}}" />
+    
+    <view class="popupButtonWrapper">
+      <t-button bind:tap="onPopupClose" disabled="{{disabled}}" content="收起" block />
+      <slot name="button" />
+    </view>
+  </view>
+</t-popup>

@@ -37,23 +37,24 @@
   grid-column: span 1;
 }
 
-.noticeScroll {
-  max-height: 50vh;
-  min-height: 30vh;
-  padding-top: 32rpx;
+.configListWrapper {
+  margin: 0 64rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
 }
+.configWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
 .noticeListWrapper {
   margin: 0 64rpx;
   display: flex;
   flex-direction: column;
   gap: 32rpx;
 }
-.popupButtonWrapper {
-  padding: 0 32rpx 16rpx;
-  display: flex;
-  gap: 16rpx;
-}
-
 .noticeWrapper {
   display: flex;
   flex-direction: column;

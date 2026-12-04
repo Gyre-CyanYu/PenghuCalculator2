@@ -7,7 +7,7 @@
     <view slot="content" style="font-size: 48rpx;">加入房间</view>
   </t-button>
 
-  <t-button bind:tap="navigateToCreate" t-class="createButton" theme="light" block>
+  <t-button bind:tap="showCreate" t-class="createButton" theme="light" block>
     <view slot="content" style="font-size: 48rpx;">创建房间</view>
   </t-button>
 
@@ -65,28 +65,50 @@
   </t-input>
 </t-dialog>
 
-<t-popup bind:visible-change="closeNotice" visible="{{noticeVisible}}" placement="bottom">
-  <scroll-view slot="content" class="noticeScroll" scroll-y>
-    <view class="noticeListWrapper">
-      <view class="title">公告</view>
+<popup bind:close="closeCreate" visible="{{createVisible}}" disabled="{{createButtonLoading}}" title="创建房间">
+  <view slot="content" class="configListWrapper">
+    <view wx:for="{{configDataList}}" wx:key="label" class="configWrapper">
+      <view class="subtitle">{{item.title}}</view>
+      <view class="content">{{item.content}}</view>
 
-      <view wx:for="{{noticeDataList}}" wx:key="index" class="noticeWrapper">
-        <view class="subtitle noticeTime">
-          <text>{{item.createdAt}}</text>
-          <t-icon wx:if="{{item.isImportant}}" name="notification-filled" color="var(--td-brand-color)" size="40rpx" />
-        </view>
+      <t-segmented
+        bind:change="onConfigChange"
+        data-label="{{item.label}}"
+        value="{{item.value}}"
+        options="{{item.optionList}}"
+        block
+      />
+    </view>
+  </view>
 
-        <view class="content">{{item.content}}</view>
+  <t-button
+    slot="button"
+    bind:tap="handleCreate"
+    loading="{{createButtonLoading}}"
+    content="{{createButtonLoading ? '创建中' : '创建'}}"
+    theme="primary"
+    block
+  />
+</popup>
+
+<popup bind:close="closeNotice" visible="{{noticeVisible}}" title="公告">
+  <view slot="content" class="noticeListWrapper">
+    <view wx:for="{{noticeDataList}}" wx:key="index" class="noticeWrapper">
+      <view class="subtitle noticeTime">
+        <text>{{item.createdAt}}</text>
+        <t-icon wx:if="{{item.isImportant}}" name="notification-filled" color="var(--td-brand-color)" size="40rpx" />
       </view>
 
-      <view wx:if="{{!noticeDataList.length}}" class="content">没有需要查看的公告</view>
+      <view class="content">{{item.content}}</view>
     </view>
-  </scroll-view>
 
-  <t-divider content="公告" />
-  
-  <view class="popupButtonWrapper">
-    <t-button bind:tap="closeNotice" content="收起" block />
-    <t-button bind:tap="refreshNotice" loading="{{noticeRefreshButtonLoading}}" icon="{{noticeRefreshButtonLoading ? '' : 'refresh'}}" />
+    <view wx:if="{{!noticeDataList.length}}" class="content">没有需要查看的公告</view>
   </view>
-</t-popup>
+
+  <t-button
+    slot="button"
+    bind:tap="refreshNotice"
+    loading="{{noticeButtonLoading}}"
+    icon="{{noticeButtonLoading ? '' : 'refresh'}}"
+  />
+</popup>

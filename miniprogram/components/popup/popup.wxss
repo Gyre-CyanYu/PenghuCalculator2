@@ -1,1 +1,21 @@
-/* components/popup.wxss */
+.popupWrapper {
+  height: 50vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.popupTitle {
+  padding: 32rpx 32rpx 0;
+}
+
+.popupScroll {
+  padding-top: 32rpx;
+  min-height: 0;
+  flex: 1;
+}
+
+.popupButtonWrapper {
+  padding: 0 32rpx 16rpx;
+  display: flex;
+  gap: 16rpx;
+}

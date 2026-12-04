@@ -1,6 +1,7 @@
 {
   "disableScroll": true,
   "usingComponents": {
-    "t-icon": "tdesign-miniprogram/icon/icon"
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-segmented": "tdesign-miniprogram/segmented/segmented"
   }
 }
